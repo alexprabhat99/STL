@@ -14,6 +14,7 @@
 
 #if _HAS_CXX17
 #include <memory_resource>
+#include <string_view>
 #endif // _HAS_CXX17
 
 using namespace std;
@@ -275,6 +276,10 @@ void test_case_sub_match_compare(const string* const left, CompareFunc compareFu
     assert(compareFunc(leftMatch.compare(rightStr), 0));
     // compare(const value_type*)
     assert(compareFunc(leftMatch.compare(rightStr.c_str()), 0));
+#if _HAS_CXX17
+    // LWG-3126: compare(basic_string_view<value_type>)
+    assert(compareFunc(leftMatch.compare(string_view{rightStr}), 0));
+#endif // _HAS_CXX17
 
     // Operators are in N4567 28.9.2[re.submatch.op] order
 
@@ -337,6 +342,24 @@ void test_case_sub_match_compare(const string* const left, CompareFunc compareFu
         assert(isLess != (leftMatch >= rightStr[0]));
         assert(isGreater != (leftMatch <= rightStr[0]));
     }
+
+#if _HAS_CXX20
+    // LWG-3126: Operators with basic_string_view on the left and right
+    const string_view leftView{leftStr};
+    const string_view rightView{rightStr};
+    assert(isEqual == (leftView == rightMatch));
+    assert(isEqual != (leftView != rightMatch));
+    assert(isLess == (leftView < rightMatch));
+    assert(isGreater == (leftView > rightMatch));
+    assert(isLess != (leftView >= rightMatch));
+    assert(isGreater != (leftView <= rightMatch));
+    assert(isEqual == (leftMatch == rightView));
+    assert(isEqual != (leftMatch != rightView));
+    assert(isLess == (leftMatch < rightView));
+    assert(isGreater == (leftMatch > rightView));
+    assert(isLess != (leftMatch >= rightView));
+    assert(isGreater != (leftMatch <= rightView));
+#endif // _HAS_CXX20
 }
 
 template <typename ContainerT>
